@@ -135,6 +135,17 @@ const PROJECTS = [
     localUrl: null,
     hostedPath: '/gdd/',
   },
+  {
+    name: 'Word',
+    tagline: 'Traitement de texte simple pour la doc des projets',
+    description: "Documents texte mis en forme (titres, gras, listes, citations, liens) avec une vraie barre d'outils façon Word, pas de syntaxe à apprendre. Sert de source pour l'onglet Document du GDD.",
+    tech: ['Node.js', 'Express', 'JS vanilla'],
+    status: 'En développement actif',
+    repoUrl: null,
+    localCommand: 'node backend/server.js',
+    localUrl: null,
+    hostedPath: '/word/',
+  },
 ];
 
 // liens affichés sous la bio À propos — jamais inventés, uniquement des

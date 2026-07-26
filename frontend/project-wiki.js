@@ -18,11 +18,12 @@ function escapeHtml(value) {
 const TOOL_ICONS = {
   datasite: '🗄️', sitebuilder: '🧱', planboard: '📋', envkeeper: '🔐',
   snippetbox: '✂️', moodboard: '🎨', themeforge: '🌈', flowmap: '🔀', apitester: '🛰️', gdd: '📄',
+  word: '📝',
 };
 
 // couleur choisie à la main pour certains projets (prioritaire) — Épicerie
 // Tycoon reste sur le brun/orange déjà établi pour le GDD (--couleur-accent
-// dans hub/projet/GDD/frontend/style.css), pas une couleur tirée au hasard
+// dans hub/outils/GDD/frontend/style.css), pas une couleur tirée au hasard
 // par le hash ci-dessous, qui pouvait tomber sur du violet ou du gris.
 const COULEURS_PROJET = {
   'Épicerie Tycoon': '#e0954a',
@@ -66,6 +67,7 @@ document.getElementById('wikiEditBtn').href = vueOutils
 // inversement, en revenant du côté outils vers le GDD, on rouvre l'onglet
 // du GDD qui correspond à l'outil affiché au moment du clic.
 const GDD_ONGLET_VERS_OUTIL = {
+  document: 'word',
   flowcharts: 'flowmap',
   database: 'datasite',
   calculateur: 'snippetbox',
@@ -97,22 +99,42 @@ if (!vueOutils) {
   });
 }
 
-// fixe le haut de l'iframe plein écran juste sous la barre d'onglets (ou
-// juste sous la barre du haut si les onglets sont masqués, cas du GDD — voir
-// plus bas) — mesuré au lieu d'être deviné en dur en CSS, pour rester correct
-// même si cette barre change de hauteur (ex. les onglets passent sur deux lignes)
+// fixe le haut et la gauche de l'iframe plein écran — mesuré au lieu d'être
+// deviné en dur en CSS, pour rester correct même si une de ces barres change
+// de taille. La barre d'onglets (.wiki-tabs) est maintenant une colonne
+// verticale collée à gauche (façon barre d'activité de VS Code, demandé
+// explicitement) plutôt qu'une rangée au-dessus de l'iframe : elle ne pousse
+// donc plus le haut de l'iframe, seulement sa gauche. Les sous-onglets
+// (.wiki-subtabs), eux, restent une rangée horizontale au-dessus de l'iframe,
+// mais seulement sur la largeur de la zone de contenu (à droite de la colonne).
 function positionerVuePleinEcran() {
   const subtabs = document.getElementById('wikiSubTabs');
   const tabs = document.getElementById('wikiTabs');
   const topbar = document.querySelector('.wiki-topbar');
   const frame = document.getElementById('wikiViewFrame');
-  if (!frame) return;
-  let reference = topbar;
-  if (tabs && tabs.style.display !== 'none') reference = tabs;
-  if (subtabs && subtabs.style.display !== 'none') reference = subtabs;
-  if (!reference) return;
-  const top = Math.ceil(reference.getBoundingClientRect().bottom);
+  if (!frame || !topbar) return;
+
+  const hautTopbar = Math.ceil(topbar.getBoundingClientRect().bottom);
+  const ongletsVisibles = tabs && tabs.style.display !== 'none';
+  const largeurColonne = ongletsVisibles ? Math.ceil(tabs.getBoundingClientRect().width) : 0;
+  if (ongletsVisibles) tabs.style.top = `${hautTopbar}px`;
+
+  let top = hautTopbar;
+  if (subtabs && subtabs.style.display !== 'none') {
+    subtabs.style.top = `${hautTopbar}px`;
+    subtabs.style.left = `${largeurColonne}px`;
+    top = Math.ceil(subtabs.getBoundingClientRect().bottom);
+  }
+
   frame.style.top = `${top}px`;
+  frame.style.left = `${largeurColonne}px`;
+  // largeur explicite : une <iframe> est un élément remplacé (comme <img>),
+  // pas juste une boîte de bloc classique — sous position:fixed, "left" et
+  // "right" seuls ne la font PAS s'étirer pour remplir l'espace disponible
+  // (contrairement à une <div>) ; sans largeur explicite ici, elle retombe
+  // sur sa taille intrinsèque par défaut (300px), constaté avec la colonne
+  // d'onglets ajoutée à gauche — d'où ce calcul plutôt qu'un simple right:0
+  frame.style.width = `${Math.max(200, window.innerWidth - largeurColonne)}px`;
   // hauteur explicite plutôt que dérivée de top+bottom:0 — une iframe
   // position:fixed dont la hauteur n'est qu'implicite (calculée à partir de
   // deux contraintes verticales opposées) peut rester vide visuellement dans
@@ -375,6 +397,12 @@ function naviguerVersRessource(href, casse, libelle) {
   frame.src = href;
 }
 
+// outils dont le propre bandeau du haut fournit déjà un équivalent à
+// « ← Hub »/« ✏ Éditer » quand ils sont intégrés (voir leur script.js) — le
+// bandeau du wiki devient alors pure redondance empilée au-dessus du leur,
+// on le masque pour ne garder qu'une seule ligne de boutons au lieu de deux
+const OUTILS_BANDEAU_AUTONOME = new Set(['word']);
+
 function activerOnglet(index) {
   ongletActif = index;
   document.querySelectorAll('.wiki-tab').forEach((btn, i) => btn.classList.toggle('actif', i === index));
@@ -387,6 +415,8 @@ function activerOnglet(index) {
   if (!CIBLES_INJECTION[sectionActiveCourante && sectionActiveCourante.tool]) {
     renderSubTabsParent(sectionActiveCourante);
   }
+  const bandeauAutonome = sectionActiveCourante && OUTILS_BANDEAU_AUTONOME.has(sectionActiveCourante.tool);
+  document.querySelector('.wiki-topbar').style.display = bandeauAutonome ? 'none' : '';
   positionerVuePleinEcran();
 }
 
@@ -444,13 +474,10 @@ async function load() {
 
     // page par défaut : une ressource "document" (le GDD) occupe seule tout
     // l'écran, sans barre d'onglets. Page "?vue=outils" (bouton "✏ Éditer") :
-    // la barre d'onglets montre les AUTRES ressources liées (PlanBoard,
-    // FlowMap...) — sans le GDD, déjà vu juste avant sur la page par défaut,
-    // pas besoin de le retrouver aussi ici.
+    // la barre d'onglets montre TOUTES les ressources liées, GDD compris —
+    // un onglet "gdd" comme les autres (voir GDD_ONGLET_VERS_OUTIL).
     const docSection = sectionsActuelles.find((s) => s.kind === 'document');
-    const sectionsOnglets = regrouperParOutil(
-      vueOutils ? sectionsActuelles.filter((s) => s.kind !== 'document') : sectionsActuelles
-    );
+    const sectionsOnglets = regrouperParOutil(sectionsActuelles);
     sectionsOngletsActuelles = sectionsOnglets;
     const afficherOnglets = vueOutils || !docSection;
     const hasSections = sectionsActuelles.length > 0;
