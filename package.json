@@ -4,6 +4,10 @@
   "private": true,
   "description": "Page d'entrée unique vers mes outils, avec proxy vers chacun.",
   "main": "backend/server.js",
+  "workspaces": [
+    "outils/*",
+    "outils/DataSite/backend"
+  ],
   "scripts": {
     "start": "node backend/server.js"
   },

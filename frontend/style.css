@@ -335,61 +335,13 @@ body{
 .hub-eyebrow::before{ content: '◆'; font-size: 8px; }
 
 /* défilement en fondu : appliqué uniquement aux sections statiques
-   (.hub-intro/.hub-panel), voir script.js pour l'IntersectionObserver */
+   (.hub-panel), voir script.js pour l'IntersectionObserver */
 .hub-reveal{
   opacity: 0;
   transform: translateY(18px);
   transition: opacity 0.7s var(--ease), transform 0.7s var(--ease);
 }
 .hub-reveal.is-visible{ opacity: 1; transform: none; }
-
-.hub-intro{
-  margin-bottom: 44px;
-  max-width: 720px;
-}
-
-.hub-intro h1{
-  font-size: clamp(32px, 5vw, 52px);
-  font-weight: 800;
-  letter-spacing: -0.8px;
-  line-height: 1.05;
-  margin-bottom: 14px;
-}
-
-:root[data-theme="dark"] .hub-intro h1{
-  background: linear-gradient(100deg, var(--text) 40%, var(--accent) 130%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-@media (prefers-color-scheme: dark){
-  :root:not([data-theme="light"]) .hub-intro h1{
-    background: linear-gradient(100deg, var(--text) 40%, var(--accent) 130%);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-  }
-}
-
-/* rangée icône + texte présentant ce que fait le hub concrètement — pas de
-   promesses marketing, seulement des propriétés réelles déjà implémentées */
-.hub-benefits{
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: 16px;
-  margin: 0 0 40px;
-}
-
-.hub-benefit{
-  background: var(--panel);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  padding: 20px;
-}
-
-.hub-benefit-icon{ font-size: 22px; display: block; margin-bottom: 10px; }
-.hub-benefit h3{ font-size: 14px; font-weight: 700; margin-bottom: 6px; }
-.hub-benefit p{ font-size: 12.5px; color: var(--text-dim); line-height: 1.5; }
 
 /* bandeau défilant : les 9 outils en boucle continue, purement décoratif
    (voir aria-hidden dans le HTML) — masque en dégradé sur les bords pour
@@ -448,54 +400,6 @@ body{
 
 @media (prefers-reduced-motion: reduce){
   .hub-marquee-track{ animation: none; }
-}
-
-.hub-intro p{
-  color: var(--text-dim);
-  font-size: 14px;
-  line-height: 1.6;
-  max-width: 560px;
-}
-
-.hub-intro-actions{
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-top: 22px;
-}
-
-/* CTA secondaire : contour discret plutôt que remplissage, pour rester en
-   retrait du bouton principal (accent plein) tout en restant cliquable */
-.hub-btn-ghost{
-  background: transparent;
-  border: 1px solid var(--border-strong);
-  color: var(--text);
-}
-.hub-btn-ghost:hover{ border-color: var(--accent); color: var(--accent); }
-
-.hub-stats{
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin-top: 18px;
-}
-
-.hub-stat{
-  display: flex;
-  align-items: baseline;
-  gap: 6px;
-  background: var(--panel-2);
-  border: 1px solid var(--border);
-  border-radius: 20px;
-  padding: 6px 14px;
-  font-size: 12.5px;
-  color: var(--text-dim);
-}
-
-.hub-stat strong{
-  font-family: var(--font-mono);
-  font-size: 13px;
-  color: var(--accent);
 }
 
 /* ---------- PANNEAUX ---------- */
@@ -1058,7 +962,7 @@ body{
   background: linear-gradient(90deg, var(--wiki-accent), #ff7a4d, var(--wiki-accent-2));
 }
 
-/* brun du thème sombre du GDD (--couleur-surface dans hub/projet/GDD/frontend/style.css)
+/* brun du thème sombre du GDD (--couleur-surface dans hub/outils/GDD/frontend/style.css)
    plutôt que le violet de fond de la page wiki (--wiki-bg) — pour qu'une
    ressource GDD affichée juste en dessous (sa propre barre d'onglets) se
    fonde avec cette barre du haut au lieu de deux teintes sombres différentes */
@@ -1123,33 +1027,44 @@ body{
 .wiki-fullscreen .wiki-page{ max-width: none; margin: 0; padding: 0; }
 
 /* même style que la barre d'onglets du GDD (.barre-onglets/.bouton-onglet
-   dans hub/projet/GDD/frontend/style.css, thème sombre) — valeurs reprises
+   dans hub/outils/GDD/frontend/style.css, thème sombre) — valeurs reprises
    telles quelles (--couleur-surface/-bordure/-texte-doux/-fond/-accent) pour
    que les deux barres se ressemblent vraiment, pas juste "dans le même
-   esprit" */
+   esprit".
+   Colonne verticale collée à gauche (façon barre d'activité de VS Code)
+   plutôt qu'une rangée horizontale au-dessus de l'iframe — top/bottom posés
+   par positionerVuePleinEcran() dans project-wiki.js (même raison que pour
+   .wiki-view-frame : position fixed + mesure JS plutôt qu'une chaîne flex
+   imbriquée, voir le commentaire plus haut). */
 .wiki-tabs{
+  position: fixed;
+  left: 0;
+  bottom: 0;
+  width: 210px;
   display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-  padding: 12px 32px 0;
-  border-bottom: 1px solid #423d32;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 8px;
+  border-right: 1px solid #423d32;
   background: #26231d;
+  overflow-y: auto;
+  z-index: 5;
 }
 
 .wiki-tab{
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
   background: transparent;
   border: 1px solid transparent;
-  border-bottom: none;
-  border-radius: 8px 8px 0 0;
-  padding: 10px 16px;
+  border-radius: 8px;
+  padding: 10px 12px;
   color: #b3ac9c;
   font-family: var(--font-ui);
   font-size: 13px;
   cursor: pointer;
   text-align: left;
+  width: 100%;
 }
 .wiki-tab:hover{ background: #3a2f20; color: #eeeae0; }
 /* --projet-accent : posée par project-wiki.js (couleur déterministe dérivée
@@ -1162,13 +1077,12 @@ body{
   border-color: #423d32;
   color: var(--projet-accent, #e0954a);
   font-weight: 600;
-  position: relative;
-  top: 1px;
 }
 
 .wiki-tab-icon{ font-size: 15px; line-height: 1; }
-.wiki-tab-text{ display: flex; flex-direction: column; line-height: 1.25; }
-.wiki-tab-sublabel{ font-size: 10.5px; font-weight: 500; color: #8a8272; }
+.wiki-tab-text{ display: flex; flex-direction: column; line-height: 1.25; min-width: 0; }
+.wiki-tab-label{ overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wiki-tab-sublabel{ font-size: 10.5px; font-weight: 500; color: #8a8272; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .wiki-tab.actif .wiki-tab-sublabel{ color: var(--projet-accent, #e0954a); }
 
 /* lien de projet dont la ressource visée a été renommée/supprimée
@@ -1179,8 +1093,12 @@ body{
 
 /* rangée secondaire : quand l'onglet actif regroupe plusieurs ressources du
    même outil (ex. 5 diagrammes FlowMap), bascule entre elles en un clic
-   plutôt que de repasser par la liste propre à l'outil */
+   plutôt que de repasser par la liste propre à l'outil. Occupe la largeur de
+   la zone de contenu seulement (à droite de la colonne d'onglets, jamais en
+   dessous) — top/left posés par positionerVuePleinEcran(). */
 .wiki-subtabs{
+  position: fixed;
+  right: 0;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -1188,6 +1106,7 @@ body{
   padding: 8px 32px;
   background: #1c1a16;
   border-bottom: 1px solid #423d32;
+  z-index: 4;
 }
 
 .wiki-subtab{
@@ -1217,12 +1136,9 @@ body{
 
 .wiki-view-frame{
   position: fixed;
-  left: 0;
-  right: 0;
-  width: 100vw;
   border: none;
-  /* top/height posés explicitement par positionerVuePleinEcran() dans
-     project-wiki.js — pas de bottom:0 ici : une hauteur seulement implicite
-     (dérivée de deux contraintes verticales opposées) peut ne pas s'afficher
-     dans Chrome headless malgré un contenu correctement chargé */
+  /* top/left/width/height posés explicitement par positionerVuePleinEcran()
+     dans project-wiki.js — une <iframe> est un élément remplacé, "left" +
+     "right" seuls ne la feraient pas s'étirer pour remplir l'espace
+     disponible (voir le commentaire côté JS) */
 }

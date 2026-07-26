@@ -6,27 +6,28 @@ const { spawn } = require('child_process');
 const { createProxyMiddleware } = require('http-proxy-middleware');
 
 const PORT = process.env.PORT || 8080;
-const PROJET_DIR = path.join(__dirname, '..', 'projet');
+const OUTILS_DIR = path.join(__dirname, '..', 'outils');
 const FRONTEND_DIR = path.join(__dirname, '..', 'frontend');
 // surchageable par le harnais de vérification (jsdom), pour ne jamais toucher
 // aux vraies données pendant les tests
 const HUB_PROJECTS_DB = process.env.HUB_PROJECTS_DB || path.join(__dirname, 'db', 'hub-projects.json');
 
 // un outil = une route (/<key>), un port local où il tourne, un dossier
-// sous projet/. DataSite pose son cookie de session avec Path=/ codé en dur
+// sous outils/. DataSite pose son cookie de session avec Path=/ codé en dur
 // côté backend/auth.js : sans réécriture ce cookie ne "collerait" pas au
 // préfixe /datasite une fois passé par le proxy.
 const TOOLS = [
-  { key: 'datasite', port: 3000, dir: path.join(PROJET_DIR, 'DataSite'), cookiePathRewrite: { '/': '/datasite' } },
-  { key: 'sitebuilder', port: 4000, dir: path.join(PROJET_DIR, 'SiteBuilder') },
-  { key: 'planboard', port: 4500, dir: path.join(PROJET_DIR, 'PlanBoard') },
-  { key: 'envkeeper', port: 4600, dir: path.join(PROJET_DIR, 'EnvKeeper') },
-  { key: 'snippetbox', port: 4700, dir: path.join(PROJET_DIR, 'SnippetBox') },
-  { key: 'moodboard', port: 4800, dir: path.join(PROJET_DIR, 'Moodboard') },
-  { key: 'themeforge', port: 4900, dir: path.join(PROJET_DIR, 'ThemeForge') },
-  { key: 'flowmap', port: 5000, dir: path.join(PROJET_DIR, 'FlowMap') },
-  { key: 'apitester', port: 5100, dir: path.join(PROJET_DIR, 'APITester') },
-  { key: 'gdd', port: 5200, dir: path.join(PROJET_DIR, 'GDD') },
+  { key: 'datasite', port: 3000, dir: path.join(OUTILS_DIR, 'DataSite'), cookiePathRewrite: { '/': '/datasite' } },
+  { key: 'sitebuilder', port: 4000, dir: path.join(OUTILS_DIR, 'SiteBuilder') },
+  { key: 'planboard', port: 4500, dir: path.join(OUTILS_DIR, 'PlanBoard') },
+  { key: 'envkeeper', port: 4600, dir: path.join(OUTILS_DIR, 'EnvKeeper') },
+  { key: 'snippetbox', port: 4700, dir: path.join(OUTILS_DIR, 'SnippetBox') },
+  { key: 'moodboard', port: 4800, dir: path.join(OUTILS_DIR, 'Moodboard') },
+  { key: 'themeforge', port: 4900, dir: path.join(OUTILS_DIR, 'ThemeForge') },
+  { key: 'flowmap', port: 5000, dir: path.join(OUTILS_DIR, 'FlowMap') },
+  { key: 'apitester', port: 5100, dir: path.join(OUTILS_DIR, 'APITester') },
+  { key: 'gdd', port: 5200, dir: path.join(OUTILS_DIR, 'GDD') },
+  { key: 'word', port: 5300, dir: path.join(OUTILS_DIR, 'Word') },
 ];
 
 // mêmes ressources que HUB_TOOLS côté frontend (voir frontend/script.js),
@@ -125,6 +126,11 @@ const SEARCH_RESOURCES = [
     // pas de résumé compact utile pour un document — la page wiki lui réserve
     // un panneau à part (iframe pleine page) plutôt qu'une carte de stats
     summarize: () => ({}),
+  },
+  {
+    key: 'word', label: 'Word', path: '/api/documents', idField: 'id', labelField: 'name', linkParam: 'doc',
+    kind: 'worddoc',
+    summarize: (item) => ({ wordCount: item.wordCount }),
   },
 ];
 

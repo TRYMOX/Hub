@@ -46,7 +46,7 @@ document.getElementById('themeToggleBtn').addEventListener('click', toggleTheme)
 updateThemeToggleButton();
 
 // ---------- Défilement en fondu ----------
-// appliqué seulement aux sections (.hub-intro, .hub-panel) qui ne sont
+// appliqué seulement aux sections (.hub-panel) qui ne sont
 // jamais recréées après le premier rendu — surtout PAS aux cartes des
 // grilles à l'intérieur, qui sont regénérées toutes les 20s par
 // refreshToolStatus() : y attacher cette animation la rejouerait en boucle
@@ -192,14 +192,6 @@ function renderMarquee(list) {
 renderGrid(PROJECTS, PROJECTS.length < GHOST_THRESHOLD);
 renderMarquee(PROJECTS);
 document.getElementById('hubYear').textContent = new Date().getFullYear();
-
-const hostedCount = PROJECTS.filter((p) => p.hostedPath).length;
-const techCount = new Set(PROJECTS.flatMap((p) => p.tech)).size;
-document.getElementById('hubStats').innerHTML = `
-  <span class="hub-stat"><strong>${PROJECTS.length}</strong> projets</span>
-  <span class="hub-stat"><strong>${hostedCount}</strong> hébergés ici</span>
-  <span class="hub-stat"><strong>${techCount}</strong> technologies</span>
-`;
 
 document.getElementById('contactLinks').innerHTML = CONTACT_LINKS
   .map((l) => `<a class="project-link" href="${escapeHtml(l.url)}"${l.url.startsWith('mailto:') ? '' : ' target="_blank" rel="noopener"'}>${escapeHtml(l.label)}</a>`)
@@ -486,9 +478,6 @@ document.getElementById('hubProjectGrid').addEventListener('keydown', (e) => {
 });
 
 document.getElementById('newHubProjectBtn').addEventListener('click', () => openHubProjectModal(null));
-// même action que newHubProjectBtn, juste un second point d'entrée depuis
-// le CTA secondaire de l'en-tête — pas de logique dupliquée
-document.getElementById('heroNewProjectBtn').addEventListener('click', () => openHubProjectModal(null));
 document.getElementById('hubProjectModalClose').addEventListener('click', closeHubProjectModal);
 document.getElementById('hubProjectModalOverlay').addEventListener('click', (e) => {
   if (e.target === document.getElementById('hubProjectModalOverlay')) closeHubProjectModal();
